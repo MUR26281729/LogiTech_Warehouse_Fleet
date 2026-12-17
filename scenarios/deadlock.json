@@ -1,0 +1,51 @@
+{
+  "grid": [
+    ".C..",
+    ".##."
+  ],
+  "robots": [
+    {
+      "id": "A",
+      "type": "picker",
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "B",
+      "type": "picker",
+      "position": [
+        1,
+        0
+      ]
+    }
+  ],
+  "orders": [
+    {
+      "id": "left",
+      "pickup": [
+        0,
+        0
+      ],
+      "dropoff": [
+        3,
+        0
+      ],
+      "size": "small"
+    },
+    {
+      "id": "right",
+      "pickup": [
+        1,
+        0
+      ],
+      "dropoff": [
+        0,
+        0
+      ],
+      "size": "small"
+    }
+  ],
+  "ticks": 18
+}

@@ -1,0 +1,11 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=".2", nodesep=.45, ranksep=.6]; node [shape=box,style="rounded,filled",fillcolor="#e8f2f5",fontname="Arial"]; edge [fontname="Arial",fontsize=10,color="#385567"];
+start [shape=circle,label="",width=.15,fillcolor="#17364a"]; start -> IDLE;
+IDLE -> ASSIGNED [label="assign [eligible]"]; ASSIGNED -> DELIVERING [label="arrive pickup"]; DELIVERING -> IDLE [label="arrive dropoff / release"];
+IDLE -> SEEKING_CHARGER [label="needs charge"]; ASSIGNED -> SEEKING_CHARGER [label="needs charge / requeue"]; DELIVERING -> SEEKING_CHARGER [label="needs charge / requeue"];
+SEEKING_CHARGER -> CHARGING [label="arrive dock"]; CHARGING -> IDLE [label="charge = 100%"]; FAULTED -> IDLE [label="repair due"];
+active [shape=note,fillcolor="#fdf3db",label="Any active state:\nIDLE, ASSIGNED, DELIVERING,\nSEEKING_CHARGER, CHARGING"];
+active -> FAULTED [style=dashed,label="fault / release order,\nclear claim [faults ≤ limit]"];
+active -> DECOMMISSIONED [style=dashed,label="fault / release order,\nclear claim [faults > limit]"];
+DECOMMISSIONED [fillcolor="#f8e3e3"];
+}

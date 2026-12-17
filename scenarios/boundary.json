@@ -1,0 +1,18 @@
+{
+  "grid": [
+    "C"
+  ],
+  "robots": [
+    {
+      "id": "P",
+      "type": "picker",
+      "position": [
+        0,
+        0
+      ],
+      "battery": 19
+    }
+  ],
+  "orders": [],
+  "ticks": 6
+}

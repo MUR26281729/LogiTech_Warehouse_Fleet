@@ -1,0 +1,10 @@
+00000 QUEUED O1
+00000 ASSIGNED O1 V1
+00000 MOVE_APPROVED V1 Position(x=2, y=0) battery=79
+00000 DELIVERING V1
+00001 MOVE_APPROVED V1 Position(x=2, y=1) battery=78
+00001 DELIVERED O1 V1
+00008 SUMMARY orders_delivered=1 faults=0 deadlocks_resolved=0
+00008 UNFINISHED orders=0
+00008 AVERAGE_DELIVERY PersonalisedPicker 2.00 ticks
+00008 AVERAGE_DELIVERY PickerRobot n/a ticks

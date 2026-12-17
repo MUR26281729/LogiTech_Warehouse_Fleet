@@ -1,0 +1,7 @@
+Python: 3.12.16 recursion limit: 1000
+ 100 recursive_route 99              median_ms=0.507
+ 100 find_path       99              median_ms=0.337
+ 500 recursive_route 499             median_ms=1.720
+ 500 find_path       499             median_ms=1.930
+1020 recursive_route RecursionError  median_ms=2.815
+1020 find_path       1019            median_ms=4.957

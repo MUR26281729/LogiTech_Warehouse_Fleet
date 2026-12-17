@@ -1,0 +1,12 @@
+{
+  "grid": ["C.S.C","....."],
+  "robots": [
+    {"id":"P1","type":"picker","position":[1,0],"battery":100},
+    {"id":"V1","type":"personalised","position":[3,0],"battery":80,
+     "preferred_customers":["Priority"]}
+  ],
+  "orders": [
+    {"id":"O1","pickup":[2,0],"dropoff":[2,1],"size":"small","customer_id":"Priority"}
+  ],
+  "ticks": 8
+}

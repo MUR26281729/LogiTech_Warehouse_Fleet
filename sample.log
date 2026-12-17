@@ -1,0 +1,71 @@
+00000 QUEUED O1
+00000 QUEUED O2
+00000 SEEKING_CHARGER V1
+00000 ASSIGNED O1 P1
+00000 ASSIGNED O2 F1
+00000 MOVE_APPROVED D1 Position(x=2, y=1) battery=99
+00000 MOVE_APPROVED F1 Position(x=5, y=2) battery=98
+00000 DELIVERING F1
+00000 MOVE_APPROVED P1 Position(x=2, y=0) battery=99
+00000 DELIVERING P1
+00000 MOVE_APPROVED V1 Position(x=0, y=1) battery=17
+00001 MOVE_APPROVED D1 Position(x=2, y=0) battery=98
+00001 SCANNED D1 Position(x=2, y=0)
+00001 MOVE_APPROVED F1 Position(x=5, y=1) battery=96
+00001 MOVE_APPROVED P1 Position(x=3, y=0) battery=98
+00001 MOVE_APPROVED V1 Position(x=0, y=0) battery=16
+00001 CHARGING V1
+00002 SCANNED D1 Position(x=2, y=0)
+00002 MOVE_APPROVED F1 Position(x=6, y=1) battery=94
+00002 DELIVERED O2 F1
+00002 MOVE_APPROVED P1 Position(x=4, y=0) battery=97
+00002 DELIVERED O1 P1
+00003 SCANNED D1 Position(x=2, y=0)
+00004 SCANNED D1 Position(x=2, y=0)
+00005 SCANNED D1 Position(x=2, y=0)
+00006 CHARGED V1
+00006 SCANNED D1 Position(x=2, y=0)
+00007 SCANNED D1 Position(x=2, y=0)
+00008 SCANNED D1 Position(x=2, y=0)
+00009 SCANNED D1 Position(x=2, y=0)
+00010 SCANNED D1 Position(x=2, y=0)
+00011 SCANNED D1 Position(x=2, y=0)
+00012 QUEUED O3
+00012 ASSIGNED O3 V1
+00012 SCANNED D1 Position(x=2, y=0)
+00012 MOVE_APPROVED V1 Position(x=0, y=1) battery=99
+00013 SCANNED D1 Position(x=2, y=0)
+00013 MOVE_APPROVED V1 Position(x=1, y=1) battery=98
+00014 SCANNED D1 Position(x=2, y=0)
+00014 MOVE_APPROVED V1 Position(x=2, y=1) battery=97
+00014 DELIVERING V1
+00015 SCANNED D1 Position(x=2, y=0)
+00015 MOVE_APPROVED V1 Position(x=3, y=1) battery=96
+00016 SCANNED D1 Position(x=2, y=0)
+00016 MOVE_APPROVED V1 Position(x=3, y=2) battery=95
+00017 SCANNED D1 Position(x=2, y=0)
+00017 MOVE_APPROVED V1 Position(x=4, y=2) battery=94
+00017 DELIVERED O3 V1
+00018 SCANNED D1 Position(x=2, y=0)
+00019 SCANNED D1 Position(x=2, y=0)
+00020 SCANNED D1 Position(x=2, y=0)
+00021 SCANNED D1 Position(x=2, y=0)
+00022 SCANNED D1 Position(x=2, y=0)
+00023 SCANNED D1 Position(x=2, y=0)
+00024 SCANNED D1 Position(x=2, y=0)
+00025 SCANNED D1 Position(x=2, y=0)
+00026 SCANNED D1 Position(x=2, y=0)
+00027 SCANNED D1 Position(x=2, y=0)
+00028 SCANNED D1 Position(x=2, y=0)
+00029 SCANNED D1 Position(x=2, y=0)
+00030 SCANNED D1 Position(x=2, y=0)
+00031 SCANNED D1 Position(x=2, y=0)
+00032 SCANNED D1 Position(x=2, y=0)
+00033 SCANNED D1 Position(x=2, y=0)
+00034 SCANNED D1 Position(x=2, y=0)
+00035 SUMMARY orders_delivered=3 faults=0 deadlocks_resolved=0
+00035 UNFINISHED orders=0
+00035 AVERAGE_DELIVERY DroneScanner n/a ticks
+00035 AVERAGE_DELIVERY ForkliftRobot 3.00 ticks
+00035 AVERAGE_DELIVERY PersonalisedPicker 6.00 ticks
+00035 AVERAGE_DELIVERY PickerRobot 3.00 ticks

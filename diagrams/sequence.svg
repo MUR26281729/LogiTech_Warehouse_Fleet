@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="970" viewBox="0 0 1260 970">
+<rect width="1260" height="970" fill="white"/>
+<defs><marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 z" fill="#25485a"/></marker></defs>
+<rect x="0" y="12" width="210" height="42" rx="5" fill="#dbeaf0" stroke="#35566a"/>
+<text x="105" y="38" font-family="Arial" font-size="15" font-weight="700" text-anchor="middle" fill="#17364a">SimulationEngine</text>
+<line x1="105" y1="54" x2="105" y2="940" stroke="#8299a5" stroke-dasharray="5 5"/>
+<rect x="260" y="12" width="210" height="42" rx="5" fill="#dbeaf0" stroke="#35566a"/>
+<text x="365" y="38" font-family="Arial" font-size="15" font-weight="700" text-anchor="middle" fill="#17364a">AStarPathFinder</text>
+<line x1="365" y1="54" x2="365" y2="940" stroke="#8299a5" stroke-dasharray="5 5"/>
+<rect x="520" y="12" width="210" height="42" rx="5" fill="#dbeaf0" stroke="#35566a"/>
+<text x="625" y="38" font-family="Arial" font-size="15" font-weight="700" text-anchor="middle" fill="#17364a">MovementCoordinator</text>
+<line x1="625" y1="54" x2="625" y2="940" stroke="#8299a5" stroke-dasharray="5 5"/>
+<rect x="780" y="12" width="210" height="42" rx="5" fill="#dbeaf0" stroke="#35566a"/>
+<text x="885" y="38" font-family="Arial" font-size="15" font-weight="700" text-anchor="middle" fill="#17364a">ReservationTable</text>
+<line x1="885" y1="54" x2="885" y2="940" stroke="#8299a5" stroke-dasharray="5 5"/>
+<rect x="1040" y="12" width="210" height="42" rx="5" fill="#dbeaf0" stroke="#35566a"/>
+<text x="1145" y="38" font-family="Arial" font-size="15" font-weight="700" text-anchor="middle" fill="#17364a">Robot</text>
+<line x1="1145" y1="54" x2="1145" y2="940" stroke="#8299a5" stroke-dasharray="5 5"/>
+<line x1="105" y1="100" x2="365" y2="100" stroke="#25485a" stroke-width="1.6"  marker-end="url(#arrow)"/>
+<text x="235.0" y="93" font-family="Arial" font-size="13" font-weight="400" text-anchor="middle" fill="#17364a">find_path(grid, start, goal, robot)</text>
+<line x1="365" y1="140" x2="105" y2="140" stroke="#25485a" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="235.0" y="133" font-family="Arial" font-size="13" font-weight="400" text-anchor="middle" fill="#17364a">path: (A, ...)</text>
+<line x1="105" y1="185" x2="625" y2="185" stroke="#25485a" stroke-width="1.6"  marker-end="url(#arrow)"/>
+<text x="365.0" y="178" font-family="Arial" font-size="13" font-weight="400" text-anchor="middle" fill="#17364a">request_move(robot, A)</text>
+<line x1="625" y1="225" x2="885" y2="225" stroke="#25485a" stroke-width="1.6"  marker-end="url(#arrow)"/>
+<text x="755.0" y="218" font-family="Arial" font-size="13" font-weight="400" text-anchor="middle" fill="#17364a">holder(layer, A)</text>
+<line x1="885" y1="265" x2="625" y2="265" stroke="#25485a" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="755.0" y="258" font-family="Arial" font-size="13" font-weight="400" text-anchor="middle" fill="#17364a">other robot ID</text>
+<line x1="625" y1="305" x2="105" y2="305" stroke="#25485a" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="365.0" y="298" font-family="Arial" font-size="13" font-weight="400" text-anchor="middle" fill="#17364a">CELL_RESERVED</text>
+<rect x="18" y="325" width="1224" height="583" fill="none" stroke="#35566a" stroke-width="1.4"/>
+<rect x="18" y="325" width="65" height="25" fill="#dbeaf0" stroke="#35566a"/>
+<text x="50" y="343" font-family="Arial" font-size="13" font-weight="700" text-anchor="middle" fill="#17364a">alt</text>
+<text x="94" y="348" font-family="Arial" font-size="14" font-weight="700" text-anchor="start" fill="#17364a">[alternate route exists and first step is free]</text>
+<line x1="105" y1="400" x2="365" y2="400" stroke="#25485a" stroke-width="1.6"  marker-end="url(#arrow)"/>
+<text x="235.0" y="393" font-family="Arial" font-size="13" font-weight="400" text-anchor="middle" fill="#17364a">find_path(..., avoid={A})</text>
+<line x1="365" y1="440" x2="105" y2="440" stroke="#25485a" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="235.0" y="433" font-family="Arial" font-size="13" font-weight="400" text-anchor="middle" fill="#17364a">alternate: (B, ...)</text>
+<line x1="105" y1="486" x2="625" y2="486" stroke="#25485a" stroke-width="1.6"  marker-end="url(#arrow)"/>
+<text x="365.0" y="479" font-family="Arial" font-size="13" font-weight="400" text-anchor="middle" fill="#17364a">request_move(robot, B)</text>
+<line x1="625" y1="528" x2="885" y2="528" stroke="#25485a" stroke-width="1.6"  marker-end="url(#arrow)"/>
+<text x="755.0" y="521" font-family="Arial" font-size="13" font-weight="400" text-anchor="middle" fill="#17364a">holder(layer, B)</text>
+<line x1="885" y1="570" x2="625" y2="570" stroke="#25485a" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="755.0" y="563" font-family="Arial" font-size="13" font-weight="400" text-anchor="middle" fill="#17364a">None</text>
+<line x1="625" y1="610" x2="885" y2="610" stroke="#25485a" stroke-width="1.6"  marker-end="url(#arrow)"/>
+<text x="755.0" y="603" font-family="Arial" font-size="13" font-weight="400" text-anchor="middle" fill="#17364a">reserve(robot, B)</text>
+<line x1="625" y1="650" x2="105" y2="650" stroke="#25485a" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="365.0" y="643" font-family="Arial" font-size="13" font-weight="400" text-anchor="middle" fill="#17364a">None (approved)</text>
+<line x1="105" y1="700" x2="1145" y2="700" stroke="#25485a" stroke-width="1.6"  marker-end="url(#arrow)"/>
+<text x="625.0" y="693" font-family="Arial" font-size="13" font-weight="400" text-anchor="middle" fill="#17364a">move(B) / deduct battery</text>
+<text x="105" y="745" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#17364a">Log MOVE_APPROVED</text>
+<line x1="18" y1="765" x2="1242" y2="765" stroke="#35566a" stroke-dasharray="8 4"/>
+<text x="34" y="790" font-family="Arial" font-size="14" font-weight="700" text-anchor="start" fill="#17364a">[no alternative or second proposal refused]</text>
+<line x1="105" y1="840" x2="625" y2="840" stroke="#25485a" stroke-width="1.6"  marker-end="url(#arrow)"/>
+<text x="365.0" y="833" font-family="Arial" font-size="13" font-weight="400" text-anchor="middle" fill="#17364a">blocked(robot, A)</text>
+<line x1="625" y1="877" x2="885" y2="877" stroke="#25485a" stroke-width="1.6"  marker-end="url(#arrow)"/>
+<text x="755.0" y="870" font-family="Arial" font-size="13" font-weight="400" text-anchor="middle" fill="#17364a">holder(layer, A) → wait-for edge</text>
+</svg>

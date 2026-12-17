@@ -1,0 +1,74 @@
+"""Regression checks added after reviewing the supplied project."""
+from io import StringIO
+import unittest
+from fleet.model import Grid, Order, PickerRobot, DroneScanner, Position
+from fleet.engine import SimulationEngine
+from fleet.navigation import MovementCoordinator, find_path, recursive_route
+from fleet.scenario import build_scenario
+
+class RegressionTests(unittest.TestCase):
+    def test_grid_defensively_copies_rows(self):
+        rows = ["C."]
+        grid = Grid(rows)
+        rows[0] = "##"
+        self.assertEqual(grid.rows, ("C.",))
+
+    def test_invalid_state_operations(self):
+        robot = PickerRobot("P", Position(0, 0), 30)
+        with self.assertRaises(ValueError):
+            robot.charge(20)
+        robot.fault(0, 2, 1)
+        with self.assertRaises(ValueError):
+            robot.seek_charge()
+        with self.assertRaises(ValueError):
+            robot.fault(1, 2, 1)
+
+    def test_empty_battery_cannot_reserve(self):
+        robot = PickerRobot("P", Position(0, 0), 0)
+        self.assertEqual(MovementCoordinator(Grid(("C.",)), (robot,))
+                         .request_move(robot, Position(1, 0)), "INSUFFICIENT_BATTERY")
+
+    def test_energy_aware_dispatch_recharges_first(self):
+        data = {"grid": ["C...."], "robots": [{"id":"P","type":"picker","position":[2,0],"battery":22}],
+                "orders": [{"id":"O","pickup":[3,0],"dropoff":[4,0],"size":"small"}],
+                "ticks": 30, "threshold": 22}
+        output = StringIO()
+        SimulationEngine(build_scenario(data), 7, output).run()
+        log = output.getvalue()
+        self.assertLess(log.index("CHARGED P"), log.index("ASSIGNED O P"))
+        self.assertIn("orders_delivered=1", log)
+
+    def test_layer_separation(self):
+        p = PickerRobot("P", Position(0, 0), 100)
+        d = DroneScanner("D", Position(0, 0), 100)
+        coordinator = MovementCoordinator(Grid(("C.",)), (p,d))
+        self.assertIsNone(coordinator.request_move(p, Position(1, 0)))
+        self.assertIsNone(coordinator.request_move(d, Position(1, 0)))
+
+    def test_planners_reject_invalid_endpoints(self):
+        grid = Grid(("C#.",))
+        robot = PickerRobot("P", Position(0, 0), 100)
+        for planner in (find_path, recursive_route):
+            self.assertIsNone(planner(grid, Position(1,0), Position(2,0), robot))
+            self.assertIsNone(planner(grid, robot.position, Position(1,0), robot))
+
+    def test_fault_requeue_and_unfinished_accounting(self):
+        data = {"grid":["C.."], "robots":[{"id":"P","type":"picker","position":[0,0]}],
+                "orders":[{"id":"O","pickup":[0,0],"dropoff":[2,0],"size":"small"}],
+                "fault_probability":1, "max_faults":0, "ticks":4}
+        output = StringIO()
+        SimulationEngine(build_scenario(data), 7, output).run()
+        log = output.getvalue()
+        self.assertIn("DECOMMISSIONED", log)
+        self.assertIn("orders_delivered=0", log)
+        self.assertIn("UNFINISHED orders=1", log)
+
+    def test_engine_runs_do_not_mutate_scenario_templates(self):
+        scenario = build_scenario({"grid":["C."],"robots":[{"id":"P","type":"picker","position":[0,0]}],
+                 "orders":[{"id":"O","pickup":[0,0],"dropoff":[1,0],"size":"small"}],"ticks":4})
+        outputs = [StringIO(), StringIO()]
+        for out in outputs:
+            SimulationEngine(scenario, 7, out).run()
+        self.assertEqual(outputs[0].getvalue(), outputs[1].getvalue())
+        self.assertEqual(scenario.robots[0].battery, 100)
+        self.assertEqual(scenario.robots[0].state, "IDLE")

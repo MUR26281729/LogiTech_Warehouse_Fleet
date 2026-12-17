@@ -1,0 +1,201 @@
+diff -ru '--exclude=__pycache__' baseline/fleet/engine.py work/fleet/engine.py
+--- baseline/fleet/engine.py	2026-12-15 16:20:06.000000000 +0000
++++ work/fleet/engine.py	2026-12-16 14:31:45.561718913 +0000
+@@ -17,10 +17,10 @@
+         self._output = output
+         self._queue = OrderQueue()
+         self._pathfinder = AStarPathFinder()
+-        self._dispatcher = OrderDispatcher(NearestSuitableStrategy(scenario, self._pathfinder))
++        self._strategy = NearestSuitableStrategy(scenario, self._pathfinder)
++        self._dispatcher = OrderDispatcher(self._strategy)
+         self._logger = EventLogger(output)
+         self._stats = StatisticsCollector()
+-        self._durations = self._stats.durations
+         self._dock_claims = {}
+         self._deadlocks = 0
+         self._scan_index = defaultdict(int)
+@@ -58,7 +58,18 @@
+             if robot.state == "IDLE":
+                 self._dock_claims.pop(robot.id, None)
+                 self._log(tick, "CHARGED", robot.id)
+-        if robot.state in ("IDLE", "ASSIGNED", "DELIVERING") and robot.battery < s.threshold:
++        dock_paths = [self._pathfinder.find_path(s.grid, robot.position, dock, robot)
++                      for dock in s.grid.docks]
++        costs = [len(p) * robot.move_cost for p in dock_paths if p is not None]
++        reserve = min(costs) if costs else 0
++        needs_charge = robot.battery < s.threshold or (reserve > 0 and robot.battery <= reserve)
++        # If an idle robot cannot safely take a reachable pending order, recharge first.
++        if robot.state == "IDLE" and robot.battery < 100 and costs:
++            candidates = [o for o in self._queue if robot.can_handle(o)]
++            strategy = self._strategy
++            if candidates and all(strategy.select_robot(o, (robot,)) is None for o in candidates):
++                needs_charge = True
++        if robot.state in ("IDLE", "ASSIGNED", "DELIVERING") and needs_charge:
+             self._release(tick, robot.seek_charge())
+             self._log(tick, "SEEKING_CHARGER", robot.id)
+ 
+@@ -173,10 +184,11 @@
+             for robot in self._fleet:
+                 self._step(tick, robot, coordinator)
+             self._resolve(tick, coordinator)
+-        total = sum(map(len, self._durations.values()))
++        total = self._stats.total
+         self._log(s.ticks, "SUMMARY", f"orders_delivered={total} faults={sum(r.faults for r in self._fleet)} "
+                   f"deadlocks_resolved={self._deadlocks}")
++        self._log(s.ticks, "UNFINISHED", f"orders={len(s.orders) - total}")
+         for robot_type in sorted({type(r).__name__ for r in self._fleet}):
+-            durations = self._durations[robot_type]
+-            mean = f"{sum(durations) / len(durations):.2f}" if durations else "n/a"
++            average = self._stats.average_delivery_time(robot_type)
++            mean = f"{average:.2f}" if average is not None else "n/a"
+             self._log(s.ticks, "AVERAGE_DELIVERY", f"{robot_type} {mean} ticks")
+diff -ru '--exclude=__pycache__' baseline/fleet/model.py work/fleet/model.py
+--- baseline/fleet/model.py	2026-12-15 16:20:06.000000000 +0000
++++ work/fleet/model.py	2026-12-16 14:31:45.556604781 +0000
+@@ -74,6 +74,14 @@
+ class Grid:
+     rows: tuple[str, ...]
+ 
++    def __post_init__(self):
++        # A caller may pass a list despite the type hint.
++        rows = tuple(self.rows)
++        if not rows or not rows[0] or not all(isinstance(r, str) and len(r) == len(rows[0])
++                                             and set(r) <= set(".SCN#") for r in rows):
++            raise ValueError("Invalid warehouse grid")
++        object.__setattr__(self, "rows", rows)
++
+     def cell(self, p):
+         if 0 <= p.y < len(self.rows) and 0 <= p.x < len(self.rows[0]):
+             return self.rows[p.y][p.x]
+@@ -133,6 +141,8 @@
+         return order
+ 
+     def seek_charge(self):
++        if self.state not in ("IDLE", "ASSIGNED", "DELIVERING"):
++            raise ValueError("Robot cannot seek charging from its current state")
+         self._state = "SEEKING_CHARGER"
+         return self.release()
+ 
+@@ -155,11 +165,15 @@
+         self._battery -= self.move_cost
+ 
+     def charge(self, amount):
++        if self.state != "CHARGING" or type(amount) is not int or amount <= 0:
++            raise ValueError("Charging requires CHARGING state and positive integer rate")
+         self._battery = min(100, self.battery + amount)
+         if self.battery == 100:
+             self._state = "IDLE"
+ 
+     def fault(self, tick, repair_ticks, limit):
++        if self.state in ("FAULTED", "DECOMMISSIONED"):
++            raise ValueError("Robot already unavailable")
+         self._fault_count += 1
+         self._repair_at = tick + repair_ticks
+         self._state = "DECOMMISSIONED" if self.faults > limit else "FAULTED"
+diff -ru '--exclude=__pycache__' baseline/fleet/navigation.py work/fleet/navigation.py
+--- baseline/fleet/navigation.py	2026-12-15 16:20:06.000000000 +0000
++++ work/fleet/navigation.py	2026-12-16 14:31:45.557734103 +0000
+@@ -4,7 +4,7 @@
+ 
+ 
+ def find_path(grid, start, goal, robot, avoid=frozenset()):
+-    if goal is None or not robot.can_enter(grid.cell(goal)):
++    if goal is None or not robot.can_enter(grid.cell(start)) or not robot.can_enter(grid.cell(goal)):
+         return None
+     frontier = [(start.distance(goal), 0, start)]
+     came_from = {}
+@@ -30,6 +30,8 @@
+ 
+ def recursive_route(grid, start, goal, robot):
+     """Recursive DFS for comparison. Returns a valid route, if one exists."""
++    if goal is None or not robot.can_enter(grid.cell(start)) or not robot.can_enter(grid.cell(goal)):
++        return None
+     seen = set()
+     path = []
+ 
+@@ -70,6 +72,8 @@
+     def request_move(self, robot, target):
+         if robot.state in ("FAULTED", "DECOMMISSIONED", "CHARGING"):
+             return "ROBOT_UNAVAILABLE"
++        if robot.battery < robot.move_cost:
++            return "INSUFFICIENT_BATTERY"
+         if robot.id in self._approved:
+             return "ALREADY_MOVED"
+         if robot.position.distance(target) != 1 or not robot.can_enter(self._grid.cell(target)):
+diff -ru '--exclude=__pycache__' baseline/fleet/scenario.py work/fleet/scenario.py
+--- baseline/fleet/scenario.py	2026-12-15 16:20:06.000000000 +0000
++++ work/fleet/scenario.py	2026-12-16 14:31:45.563614232 +0000
+@@ -63,6 +63,9 @@
+     def register(self, type_name, cls):
+         self._registry[type_name] = cls
+ 
++    def supports(self, key):
++        return key in self._registry
++
+     def create(self, key, identifier, position, battery, **options):
+         return self._registry[key](identifier, position, battery, **options)
+ 
+@@ -90,11 +93,12 @@
+         require(isinstance(data.get(name), list) and all(isinstance(row, dict) for row in data[name]),
+                 f"{name} must be an array of objects")
+     require(bool(data["robots"]), "At least one robot is required")
++    factory = RobotFactory()
+     robots, orders = [], []
+     robot_ids, occupied, order_ids = set(), set(), set()
+     for row in data["robots"]:
+         key = row.get("type")
+-        require(isinstance(key, str) and key in ROBOT_TYPES, "Unknown robot type")
++        require(isinstance(key, str) and factory.supports(key), "Unknown robot type")
+         ident = unique_id(row, robot_ids, "robot")
+         spawn = position(row.get("position"), f"{ident} position", grid)
+         options = {}
+@@ -105,7 +109,7 @@
+                     f"{ident}: preferred_customers must be a list of printable, non-empty strings")
+             options["preferred_customers"] = preferred
+         battery = integer(row.get("battery", 100), f"{ident} battery", 0, 100)
+-        robot = RobotFactory().create(key, ident, spawn, battery, **options)
++        robot = factory.create(key, ident, spawn, battery, **options)
+         require(robot.can_enter(grid.cell(spawn)), f"{ident} cannot spawn on that cell")
+         require((robot.layer, spawn) not in occupied, f"Two robots share one start cell on the {robot.layer} layer")
+         occupied.add((robot.layer, spawn))
+diff -ru '--exclude=__pycache__' baseline/fleet/services.py work/fleet/services.py
+--- baseline/fleet/services.py	2026-12-15 16:20:06.000000000 +0000
++++ work/fleet/services.py	2026-12-16 14:31:45.559013189 +0000
+@@ -19,6 +19,18 @@
+             delivery = self._pathfinder.find_path(self._scenario.grid, order.pickup, order.dropoff, robot)
+             if pickup is None or delivery is None:
+                 continue
++            # Check the complete static journey and reserve energy to a reachable dock.
++            dock_paths = [self._pathfinder.find_path(self._scenario.grid, order.dropoff, dock, robot)
++                          for dock in self._scenario.grid.docks]
++            reserves = [len(p) for p in dock_paths if p is not None]
++            if not reserves:
++                continue
++            journey = len(pickup) + len(delivery)
++            if robot.battery < (journey + min(reserves)) * robot.move_cost:
++                continue
++            # A trip that must cross the threshold before its final step would be abandoned.
++            if robot.battery - max(0, journey - 1) * robot.move_cost < self._scenario.threshold:
++                continue
+             tie = -robot.battery if self._scenario.tie_break == "highest_battery" else 0
+             ranked.append((len(pickup), robot.tie_break_key(order), tie, robot.id, robot))
+         return min(ranked)[-1] if ranked else None
+@@ -46,11 +58,15 @@
+ 
+ class StatisticsCollector:
+     def __init__(self):
+-        self.durations = defaultdict(list)
++        self._durations = defaultdict(list)
+ 
+     def record_delivery(self, robot_type, duration):
+-        self.durations[robot_type].append(duration)
++        self._durations[robot_type].append(duration)
++
++    @property
++    def total(self):
++        return sum(map(len, self._durations.values()))
+ 
+     def average_delivery_time(self, robot_type):
+-        values = self.durations.get(robot_type, ())
++        values = self._durations.get(robot_type, ())
+         return sum(values) / len(values) if values else None

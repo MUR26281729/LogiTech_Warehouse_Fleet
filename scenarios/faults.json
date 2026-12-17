@@ -1,0 +1,84 @@
+{
+  "grid": [
+    "C.S...C",
+    ".......",
+    "..#N...",
+    "......."
+  ],
+  "robots": [
+    {
+      "id": "P1",
+      "type": "picker",
+      "position": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "F1",
+      "type": "forklift",
+      "position": [
+        5,
+        3
+      ]
+    },
+    {
+      "id": "D1",
+      "type": "drone",
+      "position": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "V1",
+      "type": "personalised",
+      "position": [
+        1,
+        1
+      ],
+      "battery": 18
+    }
+  ],
+  "orders": [
+    {
+      "id": "O1",
+      "pickup": [
+        2,
+        0
+      ],
+      "dropoff": [
+        4,
+        0
+      ],
+      "size": "small"
+    },
+    {
+      "id": "O2",
+      "pickup": [
+        5,
+        2
+      ],
+      "dropoff": [
+        6,
+        1
+      ],
+      "size": "large"
+    },
+    {
+      "id": "O3",
+      "pickup": [
+        2,
+        1
+      ],
+      "dropoff": [
+        4,
+        2
+      ],
+      "size": "medium",
+      "release": 12
+    }
+  ],
+  "ticks": 35,
+  "fault_probability": 0.12
+}

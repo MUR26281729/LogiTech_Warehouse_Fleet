@@ -1,0 +1,26 @@
+test_log_export_matches_direct_output_and_preserves_existing_file (test_extra.ExtraFeatureTests.test_log_export_matches_direct_output_and_preserves_existing_file) ... ok
+test_preferred_customer_breaks_only_equal_distance (test_extra.ExtraFeatureTests.test_preferred_customer_breaks_only_equal_distance) ... ok
+test_corridor_recovers_and_completes (test_fleet.SimulationTests.test_corridor_recovers_and_completes) ... ok
+test_deterministic_fault_runs (test_fleet.SimulationTests.test_deterministic_fault_runs) ... ok
+test_duplicate_robot_id (test_fleet.SimulationTests.test_duplicate_robot_id) ... ok
+test_fault_releases_order_once (test_fleet.SimulationTests.test_fault_releases_order_once) ... ok
+test_immutability_and_robot_rules (test_fleet.SimulationTests.test_immutability_and_robot_rules) ... ok
+test_invalid_coordinates (test_fleet.SimulationTests.test_invalid_coordinates) ... ok
+test_normal_deliveries (test_fleet.SimulationTests.test_normal_deliveries) ... ok
+test_one_cell_charging (test_fleet.SimulationTests.test_one_cell_charging) ... ok
+test_recursive_limit_and_iterative_route (test_fleet.SimulationTests.test_recursive_limit_and_iterative_route) ... ok
+test_reservation_conflict_and_one_move_per_tick (test_fleet.SimulationTests.test_reservation_conflict_and_one_move_per_tick) ... ok
+test_empty_battery_cannot_reserve (test_regressions.RegressionTests.test_empty_battery_cannot_reserve) ... ok
+test_energy_aware_dispatch_recharges_first (test_regressions.RegressionTests.test_energy_aware_dispatch_recharges_first) ... ok
+test_engine_runs_do_not_mutate_scenario_templates (test_regressions.RegressionTests.test_engine_runs_do_not_mutate_scenario_templates) ... ok
+test_fault_requeue_and_unfinished_accounting (test_regressions.RegressionTests.test_fault_requeue_and_unfinished_accounting) ... ok
+test_grid_defensively_copies_rows (test_regressions.RegressionTests.test_grid_defensively_copies_rows) ... ok
+test_invalid_state_operations (test_regressions.RegressionTests.test_invalid_state_operations) ... ok
+test_layer_separation (test_regressions.RegressionTests.test_layer_separation) ... ok
+test_planners_reject_invalid_endpoints (test_regressions.RegressionTests.test_planners_reject_invalid_endpoints) ... ok
+test_unavailable_robot_cannot_move (test_review.ReviewTests.test_unavailable_robot_cannot_move) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.923s
+
+OK

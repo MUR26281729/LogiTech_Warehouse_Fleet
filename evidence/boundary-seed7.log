@@ -1,0 +1,6 @@
+00000 SEEKING_CHARGER P
+00000 CHARGING P
+00005 CHARGED P
+00006 SUMMARY orders_delivered=0 faults=0 deadlocks_resolved=0
+00006 UNFINISHED orders=0
+00006 AVERAGE_DELIVERY PickerRobot n/a ticks
