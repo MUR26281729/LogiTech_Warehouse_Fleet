@@ -41,3 +41,34 @@ class ExtraFeatureTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertIn(b"Log error:", result.stderr)
             self.assertEqual(target.read_bytes(), first)
+
+class CommandLineArgumentTests(unittest.TestCase):
+
+    def execute(self, *args):
+        return subprocess.run(
+            [sys.executable, "-m", "fleet", *args],
+            cwd=ROOT,
+            text=True,
+            capture_output=True,
+            timeout=10
+        )
+
+    def test_scenario_requires_seed(self):
+        result = self.execute("scenarios/demo.json")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn(
+            "provide a scenario path and --seed",
+            result.stderr
+        )
+
+    def test_interactive_rejects_seed(self):
+        result = self.execute("--interactive", "--seed", "7")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("guided menu", result.stderr)
+
+    def test_missing_file_reports_scenario_error(self):
+        result = self.execute(
+            "scenarios/not-present.json", "--seed", "7"
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Scenario error:", result.stderr)
