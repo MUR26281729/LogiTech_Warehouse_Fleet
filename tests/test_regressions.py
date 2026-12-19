@@ -72,3 +72,23 @@ class RegressionTests(unittest.TestCase):
         self.assertEqual(outputs[0].getvalue(), outputs[1].getvalue())
         self.assertEqual(scenario.robots[0].battery, 100)
         self.assertEqual(scenario.robots[0].state, "IDLE")
+
+    def test_duplicate_json_field_rejected(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from fleet.scenario import load, ScenarioError
+
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "duplicate.json"
+
+            path.write_text(
+                '{"grid":["C."],"robots":[{"id":"P",'
+                '"type":"picker","position":[0,0],'
+                '"battery":10,"battery":100}],"orders":[]}',
+                encoding="utf-8"
+            )
+
+            with self.assertRaisesRegex(
+                ScenarioError, "Duplicate JSON field: battery"
+            ):
+                load(path)

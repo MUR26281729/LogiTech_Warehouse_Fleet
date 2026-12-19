@@ -70,9 +70,27 @@ class RobotFactory:
         return self._registry[key](identifier, position, battery, **options)
 
 class ScenarioLoader:
+    @staticmethod
+    def _unique_object(pairs):
+        data = {}
+
+        for key, value in pairs:
+            if key in data:
+                raise ValueError(f"Duplicate JSON field: {key}")
+
+            data[key] = value
+
+        return data
+
     def load(self, path):
         try:
-            return build_scenario(json.loads(Path(path).read_text(encoding="utf-8")))
+            data = json.loads(
+                Path(path).read_text(encoding="utf-8"),
+                object_pairs_hook=self._unique_object
+            )
+
+            return build_scenario(data)
+
         except ValueError as exc:
             raise ScenarioError(str(exc)) from exc
 
