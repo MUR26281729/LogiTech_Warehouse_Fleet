@@ -105,3 +105,45 @@ def test_invalid_robot_constructor_values(self):
 
         with self.assertRaisesRegex(ValueError, "position"):
             PickerRobot("P", Position(1.5, 0), 100)
+
+def test_same_ground_start_rejected(self):
+        data = {
+            "grid": ["C."],
+            "orders": [],
+            "robots": [
+                {"id": "P", "type": "picker", "position": [0, 0]},
+                {"id": "F", "type": "forklift", "position": [0, 0]}
+            ]
+        }
+
+        with self.assertRaisesRegex(ValueError, "share one start cell"):
+            build_scenario(data)
+
+    def test_ground_and_air_can_share_start(self):
+        data = {
+            "grid": ["C."],
+            "orders": [],
+            "robots": [
+                {"id": "P", "type": "picker", "position": [0, 0]},
+                {"id": "D", "type": "drone", "position": [0, 0]}
+            ]
+        }
+
+        scenario = build_scenario(data)
+
+        self.assertEqual(
+            {r.layer for r in scenario.robots},
+            {"ground", "air"}
+        )
+
+    def test_forklift_narrow_aisle_start_rejected(self):
+        data = {
+            "grid": ["CN"],
+            "orders": [],
+            "robots": [
+                {"id": "F", "type": "forklift", "position": [1, 0]}
+            ]
+        }
+
+        with self.assertRaisesRegex(ValueError, "cannot spawn"):
+            build_scenario(data)
