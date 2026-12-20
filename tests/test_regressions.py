@@ -119,7 +119,7 @@ def test_same_ground_start_rejected(self):
         with self.assertRaisesRegex(ValueError, "share one start cell"):
             build_scenario(data)
 
-    def test_ground_and_air_can_share_start(self):
+def test_ground_and_air_can_share_start(self):
         data = {
             "grid": ["C."],
             "orders": [],
@@ -136,7 +136,7 @@ def test_same_ground_start_rejected(self):
             {"ground", "air"}
         )
 
-    def test_forklift_narrow_aisle_start_rejected(self):
+def test_forklift_narrow_aisle_start_rejected(self):
         data = {
             "grid": ["CN"],
             "orders": [],
@@ -147,3 +147,37 @@ def test_same_ground_start_rejected(self):
 
         with self.assertRaisesRegex(ValueError, "cannot spawn"):
             build_scenario(data)
+
+def test_astar_shortest_detour(self):
+        grid = Grid(("C#.", "..."))
+        start, goal = Position(0, 0), Position(2, 0)
+
+        robot = PickerRobot("P", start, 100)
+        route = find_path(grid, start, goal, robot)
+
+        self.assertEqual(len(route), 4)
+        self.assertEqual(route[-1], goal)
+        self.assertNotIn(Position(1, 0), route)
+
+def test_astar_unreachable_goal(self):
+        grid = Grid(("C#.",))
+        start, goal = Position(0, 0), Position(2, 0)
+
+        robot = PickerRobot("P", start, 100)
+
+        self.assertIsNone(
+            find_path(grid, start, goal, robot)
+        )
+
+def test_astar_avoids_reserved_cell(self):
+        grid = Grid(("C..", "..."))
+        start, goal = Position(0, 0), Position(2, 0)
+
+        robot = PickerRobot("P", start, 100)
+
+        route = find_path(
+            grid, start, goal, robot, {Position(1, 0)}
+        )
+
+        self.assertEqual(route[0], Position(0, 1))
+        self.assertEqual(len(route), 4)
