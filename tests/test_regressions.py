@@ -92,3 +92,16 @@ class RegressionTests(unittest.TestCase):
                 ScenarioError, "Duplicate JSON field: battery"
             ):
                 load(path)
+
+def test_invalid_robot_constructor_values(self):
+
+        for battery in (-1, 101, True, 10.5):
+            with self.subTest(battery=battery):
+                with self.assertRaisesRegex(ValueError, "battery"):
+                    PickerRobot("P", Position(0, 0), battery)
+
+        with self.assertRaisesRegex(ValueError, "Robot ID"):
+            PickerRobot("", Position(0, 0), 100)
+
+        with self.assertRaisesRegex(ValueError, "position"):
+            PickerRobot("P", Position(1.5, 0), 100)

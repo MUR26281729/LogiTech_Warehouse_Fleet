@@ -96,7 +96,25 @@ class Robot(ABC):
     layer = "ground"
     move_cost = 1
 
-    def __init__(self, identifier, position, battery):
+        def __init__(self, identifier, position, battery):
+
+        if (
+            not isinstance(identifier, str)
+            or not identifier.strip()
+            or not identifier.isprintable()
+        ):
+            raise ValueError("Robot ID must be printable and non-empty")
+
+        if (
+            not isinstance(position, Position)
+            or type(position.x) is not int
+            or type(position.y) is not int
+        ):
+            raise ValueError("Robot position must contain integer coordinates")
+
+        if type(battery) is not int or not 0 <= battery <= 100:
+            raise ValueError("Robot battery must be an integer from 0 to 100")
+
         self._id = identifier
         self._position = position
         self._battery = battery
