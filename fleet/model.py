@@ -96,7 +96,7 @@ class Robot(ABC):
     layer = "ground"
     move_cost = 1
 
-        def __init__(self, identifier, position, battery):
+    def __init__(self, identifier, position, battery):
 
         if (
             not isinstance(identifier, str)
