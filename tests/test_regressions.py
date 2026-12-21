@@ -181,3 +181,37 @@ def test_astar_avoids_reserved_cell(self):
 
         self.assertEqual(route[0], Position(0, 1))
         self.assertEqual(len(route), 4)
+
+def test_charge_caps_at_100_and_returns_idle(self):
+        position = Position(0, 0)
+        robot = PickerRobot("P", position, 95)
+
+        robot.seek_charge()
+        robot.arrive(position)
+
+        self.assertEqual(robot.state, "CHARGING")
+
+        robot.charge(20)
+
+        self.assertEqual(robot.battery, 100)
+        self.assertEqual(robot.state, "IDLE")
+
+def test_repair_not_before_deadline(self):
+        robot = PickerRobot("P", Position(0, 0), 100)
+
+        robot.fault(5, 3, 1)
+        robot.repair(7)
+
+        self.assertEqual(robot.state, "FAULTED")
+
+        robot.repair(8)
+
+        self.assertEqual(robot.state, "IDLE")
+
+def test_decommissioned_robot_stays_unavailable(self):
+        robot = PickerRobot("P", Position(0, 0), 100)
+
+        robot.fault(0, 1, 0)
+        robot.repair(100)
+
+        self.assertEqual(robot.state, "DECOMMISSIONED")
