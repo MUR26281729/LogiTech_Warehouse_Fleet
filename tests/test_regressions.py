@@ -215,3 +215,45 @@ def test_decommissioned_robot_stays_unavailable(self):
         robot.repair(100)
 
         self.assertEqual(robot.state, "DECOMMISSIONED")
+
+def test_fifo_and_requeue_order(self):
+        from fleet.model import OrderQueue
+
+        start = Position(0, 0)
+
+        first = Order("A", start, start, "small", 0)
+        second = Order("B", start, start, "small", 0)
+
+        queue = OrderQueue()
+
+        queue.enqueue(first)
+        queue.enqueue(second)
+
+        self.assertEqual(queue.take(), first)
+
+        queue.requeue(first)
+
+        self.assertEqual(queue.pending(), (second, first))
+        self.assertEqual(queue.take(), second)
+
+def test_filter_busy_and_incompatible_robots(self):
+        from fleet.model import Fleet, ForkliftRobot
+
+        start = Position(0, 0)
+
+        picker = PickerRobot("P", start, 100)
+        forklift = ForkliftRobot("F", start, 100)
+
+        large = Order("L", start, start, "large", 0)
+
+        fleet = Fleet((picker, forklift))
+
+        self.assertEqual(
+            fleet.available_for(large), (forklift,)
+        )
+
+        forklift.assign(large)
+
+        self.assertEqual(
+            fleet.available_for(large), ()
+        )
