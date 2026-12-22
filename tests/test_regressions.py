@@ -304,3 +304,42 @@ def test_lowest_id_policy(self):
         self.assertEqual(
             self._chosen_robot("lowest_id"), "A"
         )
+def test_statistics_empty_and_per_type(self):
+        from fleet.services import StatisticsCollector
+
+        stats = StatisticsCollector()
+
+        self.assertEqual(stats.total, 0)
+
+        self.assertIsNone(
+            stats.average_delivery_time("PickerRobot")
+        )
+
+        stats.record_delivery("PickerRobot", 2)
+        stats.record_delivery("PickerRobot", 6)
+        stats.record_delivery("ForkliftRobot", 3)
+
+        self.assertEqual(stats.total, 3)
+
+        self.assertEqual(
+            stats.average_delivery_time("PickerRobot"), 4
+        )
+
+        self.assertEqual(
+            stats.average_delivery_time("ForkliftRobot"), 3
+        )
+
+        self.assertIsNone(
+            stats.average_delivery_time("DroneScanner")
+        )
+
+def test_log_uses_padded_tick(self):
+        from fleet.services import EventLogger
+
+        output = StringIO()
+
+        EventLogger(output).log(12, "QUEUED", "O1")
+
+        self.assertEqual(
+            output.getvalue(), "00012 QUEUED O1\n"
+        )
