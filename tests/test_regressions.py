@@ -257,3 +257,50 @@ def test_filter_busy_and_incompatible_robots(self):
         self.assertEqual(
             fleet.available_for(large), ()
         )
+def _chosen_robot(self, policy):
+        from fleet.navigation import AStarPathFinder
+        from fleet.services import NearestSuitableStrategy
+
+        scenario = build_scenario({
+            "grid": ["C.."],
+            "robots": [
+                {
+                    "id": "A",
+                    "type": "picker",
+                    "position": [0, 0],
+                    "battery": 50
+                },
+                {
+                    "id": "B",
+                    "type": "picker",
+                    "position": [2, 0],
+                    "battery": 90
+                }
+            ],
+            "orders": [
+                {
+                    "id": "O",
+                    "pickup": [1, 0],
+                    "dropoff": [1, 0],
+                    "size": "small"
+                }
+            ],
+            "tie_break": policy
+        })
+
+        strategy = NearestSuitableStrategy(
+            scenario, AStarPathFinder()
+        )
+
+        return strategy.select_robot(
+            scenario.orders[0], scenario.robots
+        ).id
+def test_highest_battery_policy(self):
+        self.assertEqual(
+            self._chosen_robot("highest_battery"), "B"
+        )
+
+def test_lowest_id_policy(self):
+        self.assertEqual(
+            self._chosen_robot("lowest_id"), "A"
+        )
