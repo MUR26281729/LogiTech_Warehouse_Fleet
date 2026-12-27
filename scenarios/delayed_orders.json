@@ -1,0 +1,28 @@
+{
+  "grid": ["C.."],
+  "robots": [
+    {
+      "id": "P1",
+      "type": "picker",
+      "position": [0, 0],
+      "battery": 100
+    }
+  ],
+  "orders": [
+    {
+      "id": "O1",
+      "pickup": [1, 0],
+      "dropoff": [2, 0],
+      "size": "small",
+      "release": 3
+    },
+    {
+      "id": "O2",
+      "pickup": [1, 0],
+      "dropoff": [2, 0],
+      "size": "small",
+      "release": 20
+    }
+  ],
+  "ticks": 10
+}
