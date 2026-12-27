@@ -93,7 +93,7 @@ class RegressionTests(unittest.TestCase):
             ):
                 load(path)
 
-def test_invalid_robot_constructor_values(self):
+    def test_invalid_robot_constructor_values(self):
 
         for battery in (-1, 101, True, 10.5):
             with self.subTest(battery=battery):
@@ -106,7 +106,7 @@ def test_invalid_robot_constructor_values(self):
         with self.assertRaisesRegex(ValueError, "position"):
             PickerRobot("P", Position(1.5, 0), 100)
 
-def test_same_ground_start_rejected(self):
+    def test_same_ground_start_rejected(self):
         data = {
             "grid": ["C."],
             "orders": [],
@@ -119,7 +119,7 @@ def test_same_ground_start_rejected(self):
         with self.assertRaisesRegex(ValueError, "share one start cell"):
             build_scenario(data)
 
-def test_ground_and_air_can_share_start(self):
+    def test_ground_and_air_can_share_start(self):
         data = {
             "grid": ["C."],
             "orders": [],
@@ -136,7 +136,7 @@ def test_ground_and_air_can_share_start(self):
             {"ground", "air"}
         )
 
-def test_forklift_narrow_aisle_start_rejected(self):
+    def test_forklift_narrow_aisle_start_rejected(self):
         data = {
             "grid": ["CN"],
             "orders": [],
@@ -148,7 +148,7 @@ def test_forklift_narrow_aisle_start_rejected(self):
         with self.assertRaisesRegex(ValueError, "cannot spawn"):
             build_scenario(data)
 
-def test_astar_shortest_detour(self):
+    def test_astar_shortest_detour(self):
         grid = Grid(("C#.", "..."))
         start, goal = Position(0, 0), Position(2, 0)
 
@@ -159,7 +159,7 @@ def test_astar_shortest_detour(self):
         self.assertEqual(route[-1], goal)
         self.assertNotIn(Position(1, 0), route)
 
-def test_astar_unreachable_goal(self):
+    def test_astar_unreachable_goal(self):
         grid = Grid(("C#.",))
         start, goal = Position(0, 0), Position(2, 0)
 
@@ -169,7 +169,7 @@ def test_astar_unreachable_goal(self):
             find_path(grid, start, goal, robot)
         )
 
-def test_astar_avoids_reserved_cell(self):
+    def test_astar_avoids_reserved_cell(self):
         grid = Grid(("C..", "..."))
         start, goal = Position(0, 0), Position(2, 0)
 
@@ -182,7 +182,7 @@ def test_astar_avoids_reserved_cell(self):
         self.assertEqual(route[0], Position(0, 1))
         self.assertEqual(len(route), 4)
 
-def test_charge_caps_at_100_and_returns_idle(self):
+    def test_charge_caps_at_100_and_returns_idle(self):
         position = Position(0, 0)
         robot = PickerRobot("P", position, 95)
 
@@ -196,7 +196,7 @@ def test_charge_caps_at_100_and_returns_idle(self):
         self.assertEqual(robot.battery, 100)
         self.assertEqual(robot.state, "IDLE")
 
-def test_repair_not_before_deadline(self):
+    def test_repair_not_before_deadline(self):
         robot = PickerRobot("P", Position(0, 0), 100)
 
         robot.fault(5, 3, 1)
@@ -208,7 +208,7 @@ def test_repair_not_before_deadline(self):
 
         self.assertEqual(robot.state, "IDLE")
 
-def test_decommissioned_robot_stays_unavailable(self):
+    def test_decommissioned_robot_stays_unavailable(self):
         robot = PickerRobot("P", Position(0, 0), 100)
 
         robot.fault(0, 1, 0)
@@ -216,7 +216,7 @@ def test_decommissioned_robot_stays_unavailable(self):
 
         self.assertEqual(robot.state, "DECOMMISSIONED")
 
-def test_fifo_and_requeue_order(self):
+    def test_fifo_and_requeue_order(self):
         from fleet.model import OrderQueue
 
         start = Position(0, 0)
@@ -236,7 +236,7 @@ def test_fifo_and_requeue_order(self):
         self.assertEqual(queue.pending(), (second, first))
         self.assertEqual(queue.take(), second)
 
-def test_filter_busy_and_incompatible_robots(self):
+    def test_filter_busy_and_incompatible_robots(self):
         from fleet.model import Fleet, ForkliftRobot
 
         start = Position(0, 0)
@@ -257,7 +257,7 @@ def test_filter_busy_and_incompatible_robots(self):
         self.assertEqual(
             fleet.available_for(large), ()
         )
-def _chosen_robot(self, policy):
+    def _chosen_robot(self, policy):
         from fleet.navigation import AStarPathFinder
         from fleet.services import NearestSuitableStrategy
 
@@ -295,16 +295,16 @@ def _chosen_robot(self, policy):
         return strategy.select_robot(
             scenario.orders[0], scenario.robots
         ).id
-def test_highest_battery_policy(self):
+    def test_highest_battery_policy(self):
         self.assertEqual(
             self._chosen_robot("highest_battery"), "B"
         )
 
-def test_lowest_id_policy(self):
+    def test_lowest_id_policy(self):
         self.assertEqual(
             self._chosen_robot("lowest_id"), "A"
         )
-def test_statistics_empty_and_per_type(self):
+    def test_statistics_empty_and_per_type(self):
         from fleet.services import StatisticsCollector
 
         stats = StatisticsCollector()
@@ -333,7 +333,7 @@ def test_statistics_empty_and_per_type(self):
             stats.average_delivery_time("DroneScanner")
         )
 
-def test_log_uses_padded_tick(self):
+    def test_log_uses_padded_tick(self):
         from fleet.services import EventLogger
 
         output = StringIO()
@@ -343,3 +343,45 @@ def test_log_uses_padded_tick(self):
         self.assertEqual(
             output.getvalue(), "00012 QUEUED O1\n"
         )
+
+    def test_release_and_unfinished_future_order(self):
+        from pathlib import Path
+        from fleet.scenario import load
+
+        root = Path(__file__).resolve().parents[1]
+        scenario = load(root / "scenarios" / "delayed_orders.json")
+        output = StringIO()
+        SimulationEngine(scenario, 7, output).run()
+        log = output.getvalue()
+
+        self.assertIn("00003 QUEUED O1", log)
+        self.assertNotIn("QUEUED O2", log)
+        self.assertIn("orders_delivered=1", log)
+        self.assertIn("UNFINISHED orders=1", log)
+
+    def test_branch_percent_is_not_combined_percent(self):
+        from tools.coverage_summary import summarize
+
+        result = summarize({
+            "num_branches": 208,
+            "covered_branches": 127,
+            "missing_branches": 81,
+            "num_partial_branches": 27,
+            "percent_covered": 71.0
+        })
+
+        self.assertAlmostEqual(result["branch_percent"], 61.0576923)
+        self.assertEqual(result["combined_percent"], 71.0)
+
+    def test_no_branch_opportunities(self):
+        from tools.coverage_summary import summarize
+
+        result = summarize({
+            "num_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 0,
+            "num_partial_branches": 0,
+            "percent_covered": 100.0
+        })
+
+        self.assertIsNone(result["branch_percent"])
