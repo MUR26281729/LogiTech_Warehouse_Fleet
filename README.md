@@ -289,6 +289,10 @@ scenario files are available.
 
 ## 12. Code Coverage Testing
 
+Code coverage testing was performed using coverage.py
+to evaluate the effectiveness of the automated test suite
+and identify untested statements and branches.
+
 Run branch-enabled coverage testing:
 
 ```powershell
@@ -319,17 +323,69 @@ Calculate the branch coverage percentage separately:
 python tools/coverage_summary.py
 ```
 
-### Coverage Measurement
+### 12.1 Automated Testing Results
+
+| Metric | Result |
+|---|---:|
+| Total automated tests | 47 |
+| Tests passed | 47 |
+| Tests failed | 0 |
+| Test errors | 0 |
+| Test success rate | 100% |
+| Execution time | 2.938 seconds |
+
+### 12.2 Code Coverage Results
+
+| Metric | Result |
+|---|---:|
+| Total statements | 697 |
+| Covered statements | 533 |
+| Missing statements | 164 |
+| Total branches | 218 |
+| Covered branches | 140 |
+| Missing branches | 78 |
+| Partially covered branches | 26 |
+| Statement coverage | 76.47% |
+| Branch coverage | 64.22% |
+| Combined coverage | 73.55% |
+
+### 12.3 Module Coverage Results
+
+| Module | Combined Coverage |
+|---|---:|
+| __init__.py | 100% |
+| __main__.py | 0% |
+| engine.py | 74% |
+| menu.py | 0% |
+| model.py | 96% |
+| navigation.py | 77% |
+| scenario.py | 99% |
+| services.py | 90% |
+| **Overall coverage (rounded)** | **74%** |
+
+### 12.4 Coverage Measurement
+
+Statement coverage measures the proportion of executable
+statements executed during automated testing.
 
 Branch coverage measures the proportion of control-flow
 branches executed during automated testing.
 
-Combined coverage includes both executable statements
+Combined coverage considers both executable statements
 and branches.
 
-The latest measured coverage results should be obtained
-from the regenerated coverage report and included in
-the technical report and presentation.
+The updated automated test suite successfully passed all
+47 tests without failures or errors. The simulation achieved
+76.47% statement coverage, 64.22% branch coverage and
+73.55% combined coverage.
+
+Although the command-line and interactive menu tests passed,
+their subprocess execution was not captured by the current
+coverage measurement. Further testing and subprocess coverage
+configuration could improve the overall coverage results.
+
+These results provide reproducible evidence of software
+testing and quality assurance.
 
 ## 13. Determinism Testing
 
