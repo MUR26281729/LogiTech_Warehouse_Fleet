@@ -1,64 +1,62 @@
+## Manual Simulation Testing
 
-# LogiTech Warehouse Fleet Simulation Engine
+Manual testing verifies the main operational features
+of the warehouse fleet simulation.
 
-## Development Environment
+### Normal Deliveries
 
-- Python version: 3.12.10
-- IDE: Visual Studio Code
-- Testing framework: unittest
-- Coverage tool: coverage.py
-- Version control: Git and GitHub
+```powershell
+python -m fleet scenarios/demo.json --seed 7
+```
 
-## Running the Simulation
+Expected result: Successful delivery of three orders.
 
-    python -m fleet scenarios/demo.json --seed 7
+### Fault Recovery
 
-## Interactive Mode
+```powershell
+python -m fleet scenarios/faults.json --seed 7
+```
 
-    python -m fleet --interactive
+Expected result: Fault events and recovery behaviour.
 
-## Automated Testing
+### Deadlock Recovery
 
-    python -m unittest discover -s tests -v
+```powershell
+python -m fleet scenarios/deadlock.json --seed 7
+```
 
-## Coverage Testing
+Expected result: Deadlock detection and resolution.
 
-    python -m coverage run --branch --source=fleet -m unittest discover -s tests -v
+### Battery Charging
 
-    python -m coverage report -m
+```powershell
+python -m fleet scenarios/boundary.json --seed 7
+```
 
-## Detailed Coverage Reports
+Expected result: Successful robot battery charging.
 
-Generate the JSON report:
+### Invalid Scenario Validation
 
-    python -m coverage json -o coverage.json
+```powershell
+python -m fleet scenarios/invalid.json --seed 7
+```
 
-Generate the HTML report:
+Expected result: Scenario validation error.
 
-    python -m coverage html
+### Delayed Orders
 
-## Route Planner Benchmark
+```powershell
+python -m fleet scenarios/delayed_orders.json --seed 7
+```
 
-    python tools/route_benchmark.py
+Expected result: One delivered order and one
+unfinished order.
 
-## Test Results
+### Automated Regression Testing
 
-- Total tests: 21
-- Passed: 21
-- Failed: 0
-- Execution time: 2.080 seconds
-- Total branches: 208
-- Covered branches: 127
-- Missing branches: 81
-- Partially covered branches: 27
-- Branch coverage: 61.06%
-- Combined coverage: 71%
+```powershell
+python -m unittest discover -s tests -v
+```
 
-## Sample Scenarios
-
-- demo.json - Normal warehouse operation
-- boundary.json - Boundary conditions
-- deadlock.json - Deadlock recovery
-- faults.json - Robot fault handling
-- invalid.json - Invalid input validation
-- preference.json - Personalised robot assignment
+Record the actual test results, execution logs
+and screenshots as submission evidence.
