@@ -332,7 +332,7 @@ python tools/coverage_summary.py
 | Tests failed | 0 |
 | Test errors | 0 |
 | Test success rate | 100% |
-| Execution time | 2.938 seconds |
+| Recorded execution time | 3.730 seconds |
 
 ### 12.2 Code Coverage Results
 
